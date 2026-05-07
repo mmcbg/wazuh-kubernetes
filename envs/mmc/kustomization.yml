@@ -5,8 +5,10 @@
 #   (gitignored upstream path) and are picked up by the base's secretGenerator.
 # - Dashboard service moved off LoadBalancer onto Gateway API HTTPRoute via
 #   the existing Traefik gateway (vlan24-gateway in namespace traefik). The
-#   pod no longer terminates TLS — Traefik does, with cert-manager auto-
-#   issuing the listener certificate via the Gateway's existing annotation.
+#   pod no longer terminates TLS — Traefik does, using the pre-existing
+#   wildcard Secret `wildcard-mmcbg-tls` already attached to the Gateway's
+#   catch-all HTTPS listener. No new listener and no cert-manager wiring
+#   required; the wildcard `*.mmcbg.org` cert serves wazuh.mmcbg.org.
 # - All other services keep the upstream LoadBalancer behaviour (MetalLB).
 #
 # The base's `dashboard-certs` Secret still contains cert.pem / key.pem /

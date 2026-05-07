@@ -10,8 +10,10 @@ MMC on-prem cluster with three differences from upstream:
 - The dashboard service moves off `LoadBalancer` onto Gateway API
   `HTTPRoute` via the existing Traefik gateway `vlan24-gateway` in the
   `traefik` namespace. The pod no longer terminates TLS — Traefik does,
-  with cert-manager auto-issuing the listener certificate via the
-  Gateway's existing `cert-manager.io/...` annotation.
+  using the pre-existing wildcard Secret `wildcard-mmcbg-tls` already
+  attached to the Gateway's catch-all HTTPS listener. The wildcard
+  `*.mmcbg.org` cert covers `wazuh.mmcbg.org`, so no new listener or
+  cert-manager wiring is required.
 - StatefulSet PVCs use `harvester-longhorn` (the cluster's default
   StorageClass) instead of the upstream `wazuh-storage` SC.
 
@@ -33,8 +35,7 @@ envs/mmc/
 ├── internal_users.yml.example                     # bcrypt hashes for admin, kibanaserver, snapshotrestore
 ├── dashboard-svc-patch.yaml                       # LoadBalancer → ClusterIP
 ├── dashboard-deploy-patch.yaml                    # remove cert.pem/key.pem mounts + SSL envs
-├── dashboard-httproute.yaml                       # HTTPRoute → vlan24-gateway/dashboard-https
-├── dashboard-gateway-listener.yaml                # JSON patch for the existing Gateway
+├── dashboard-httproute.yaml                       # HTTPRoute → vlan24-gateway (catch-all wildcard listener)
 ├── storage-class-delete-patch.yaml                # drops base's wazuh-storage SC
 ├── sts-storageclass-patch.yaml                    # repoints all STS to harvester-longhorn
 └── secrets/
@@ -189,15 +190,9 @@ contacts the cluster.
 kubectl apply -k envs/mmc/
 ```
 
-Then add the dashboard listener to the existing Gateway:
-
-```bash
-kubectl patch -n traefik gateway vlan24-gateway --type=json \
-  --patch-file=envs/mmc/dashboard-gateway-listener.yaml
-```
-
-cert-manager will auto-create the `wazuh-dashboard-tls` Secret next to
-the Gateway via its existing annotation.
+That's it for the cluster side — the HTTPRoute attaches itself to the
+existing catch-all HTTPS listener on `vlan24-gateway`, which already
+serves `*.mmcbg.org` via the `wildcard-mmcbg-tls` Secret.
 
 Point `wazuh.mmcbg.org` DNS at the Traefik LB IP.
 
@@ -227,13 +222,10 @@ For first-time deploys, the new values are picked up automatically.
 # Service is ClusterIP (no MetalLB IP)
 kubectl get svc -n wazuh dashboard
 
-# HTTPRoute is accepted and resolved
-kubectl get httproute -n wazuh wazuh-dashboard -o yaml | yq '.status'
+# HTTPRoute is accepted and resolved (Accepted: True, ResolvedRefs: True)
+kubectl get httproute -n wazuh wazuh-dashboard -o json | jq '.status'
 
-# Gateway listener reports cert-manager-issued cert
-kubectl get secret -n traefik wazuh-dashboard-tls
-
-# Browser reaches the dashboard via Traefik's cert (not the pod's)
+# Browser reaches the dashboard via the wildcard cert
 curl -kIv https://wazuh.mmcbg.org
 ```
 
@@ -243,14 +235,8 @@ curl -kIv https://wazuh.mmcbg.org
 # Service back to LoadBalancer (regrants a MetalLB VIP)
 kubectl patch svc -n wazuh dashboard -p '{"spec":{"type":"LoadBalancer"}}'
 
-# Drop the HTTPRoute and gateway listener
+# Drop the HTTPRoute (the catch-all listener stays — it serves other apps)
 kubectl delete httproute -n wazuh wazuh-dashboard
-kubectl patch -n traefik gateway vlan24-gateway --type=json \
-  -p='[{"op":"test","path":"/spec/listeners/-/name","value":"dashboard-https"},
-       {"op":"remove","path":"/spec/listeners/<index-of-dashboard-https>"}]'
 
 # DNS back to the dashboard's LoadBalancer IP
 ```
-
-(The remove-listener patch needs the literal index — list listeners first
-with `kubectl get gateway -n traefik vlan24-gateway -o yaml`.)

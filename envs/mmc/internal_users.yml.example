@@ -1,0 +1,52 @@
+# MMC OpenSearch internal user database — overrides the upstream version
+# in wazuh/indexer_stack/wazuh-indexer/indexer_conf/internal_users.yml.
+#
+# Workflow:
+#   cp internal_users.yml.example internal_users.yml
+# Then replace each `REPLACE_WITH_...` hash with a real bcrypt hash whose
+# plaintext matches the corresponding password in secrets/*.yaml.
+#
+# Generate a bcrypt hash:
+#   htpasswd -bnBC 12 "" 'YourPassword' | tr -d ':\n'
+# or in Python:
+#   python3 -c "import bcrypt; print(bcrypt.hashpw(b'YourPassword', bcrypt.gensalt(rounds=12)).decode())"
+#
+# After applying the manifests, you MUST reload the security config inside
+# an indexer pod, otherwise OpenSearch keeps using the demo hashes loaded
+# into .opendistro_security on first boot:
+#
+#   kubectl exec -n wazuh wazuh-indexer-0 -- bash -c '
+#     cd /usr/share/wazuh-indexer/plugins/opensearch-security/tools && \
+#     ./securityadmin.sh \
+#       -cd /usr/share/wazuh-indexer/opensearch-security/ \
+#       -icl -nhnv \
+#       -cacert /usr/share/wazuh-indexer/config/certs/root-ca.pem \
+#       -cert  /usr/share/wazuh-indexer/config/certs/admin.pem \
+#       -key   /usr/share/wazuh-indexer/config/certs/admin-key.pem'
+#
+# Demo users (kibanaro, logstash, readall) are dropped here — add them back
+# only if something in your stack actually uses them.
+
+---
+_meta:
+  type: "internalusers"
+  config_version: 2
+
+admin:
+  hash: "REPLACE_WITH_BCRYPT_HASH_OF_ADMIN_PASSWORD"
+  reserved: true
+  backend_roles:
+  - "admin"
+  description: "MMC admin user"
+
+kibanaserver:
+  hash: "REPLACE_WITH_BCRYPT_HASH_OF_KIBANASERVER_PASSWORD"
+  reserved: true
+  description: "Dashboard service account"
+
+snapshotrestore:
+  hash: "REPLACE_WITH_BCRYPT_HASH_OF_SNAPSHOTRESTORE_PASSWORD"
+  reserved: false
+  backend_roles:
+  - "snapshotrestore"
+  description: "Snapshot restore role user"

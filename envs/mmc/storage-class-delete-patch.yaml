@@ -1,0 +1,9 @@
+# Drop the base's `wazuh-storage` StorageClass from the overlay output —
+# MMC's cluster already has `harvester-longhorn` as the default, and the
+# StatefulSet patch repoints all PVCs there directly. No need for a
+# separate wazuh-named SC.
+$patch: delete
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: wazuh-storage

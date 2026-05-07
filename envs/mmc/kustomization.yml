@@ -1,0 +1,59 @@
+# MMC on-prem overlay.
+#
+# - ADCS-issued indexer / admin / filebeat / dashboard-client certs
+#   (Subject DNs CN=...,O=MMC,C=BG). PEMs live in wazuh/certs/indexer_cluster/
+#   (gitignored upstream path) and are picked up by the base's secretGenerator.
+# - Dashboard service moved off LoadBalancer onto Gateway API HTTPRoute via
+#   the existing Traefik gateway (vlan24-gateway in namespace traefik). The
+#   pod no longer terminates TLS — Traefik does, with cert-manager auto-
+#   issuing the listener certificate via the Gateway's existing annotation.
+# - All other services keep the upstream LoadBalancer behaviour (MetalLB).
+#
+# The base's `dashboard-certs` Secret still contains cert.pem / key.pem /
+# root-ca.pem. The deploy patch removes the cert.pem and key.pem mounts;
+# only root-ca.pem is consumed (for upstream indexer TLS verification).
+# Those two file entries in the Secret are unused but harmless. The base
+# build still requires the files to exist on disk under
+# wazuh/certs/dashboard_http/ — placeholders are fine.
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../wazuh
+  - dashboard-httproute.yaml
+
+# Override only the files that change vs the base; behavior: merge replaces
+# same-named files inside the generated ConfigMap and keeps any others.
+configMapGenerator:
+  - name: indexer-conf
+    behavior: merge
+    files:
+      - opensearch.yml
+      - internal_users.yml
+  - name: dashboard-conf
+    behavior: merge
+    files:
+      - opensearch_dashboards.yml
+
+# Patches under secrets/ overwrite the data fields of the base Secret
+# resources (defined in wazuh/secrets/*.yaml). Their actual contents are
+# gitignored — only the .example templates are committed. Copy each
+# .example to its target filename and fill in real values before applying.
+patches:
+  - path: dashboard-svc-patch.yaml
+  - path: dashboard-deploy-patch.yaml
+  - path: manager-svc-strip-aws-patch.yaml
+    target:
+      kind: Service
+      name: "^(wazuh|wazuh-workers)$"
+  - path: storage-class-delete-patch.yaml
+  - path: sts-storageclass-patch.yaml
+    target:
+      kind: StatefulSet
+  - path: indexer-replicas-patch.yaml
+  - path: secrets/indexer-cred-patch.yaml
+  - path: secrets/dashboard-cred-patch.yaml
+  - path: secrets/wazuh-api-cred-patch.yaml
+  - path: secrets/wazuh-authd-pass-patch.yaml
+  - path: secrets/wazuh-cluster-key-patch.yaml

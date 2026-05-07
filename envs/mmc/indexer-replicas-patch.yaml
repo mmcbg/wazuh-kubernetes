@@ -1,0 +1,14 @@
+# MMC runs a single-node indexer. Longhorn replicates the PV at the
+# storage layer, the SOC tolerates short dashboard outages during pod
+# restarts, and event volume doesn't justify the extra compute / cert
+# SAN complexity of a 3-node OpenSearch cluster.
+#
+# Scale back up to 3 by removing this patch and re-enrolling node.pem
+# with SANs for wazuh-indexer-1 / -2 (see adcs-and-dashboard-httproute.md).
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: wazuh-indexer
+  namespace: wazuh
+spec:
+  replicas: 1

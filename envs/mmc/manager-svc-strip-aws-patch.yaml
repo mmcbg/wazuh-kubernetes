@@ -1,0 +1,9 @@
+# Strip AWS-specific LoadBalancer annotations from the manager Services.
+# Both `wazuh` (master API + authd) and `wazuh-workers` (agent events) stay
+# on type: LoadBalancer with MetalLB on MMC's bare-metal cluster, but the
+# upstream `service.beta.kubernetes.io/aws-load-balancer-*` annotations
+# are EKS-specific and at best ignored, at worst they confuse cloud-aware
+# controllers. The annotations on these two Services are entirely AWS-
+# related, so removing the whole map is safe.
+- op: remove
+  path: /metadata/annotations

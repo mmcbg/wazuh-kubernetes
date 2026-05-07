@@ -1,0 +1,7 @@
+# Repoint every StatefulSet's volumeClaimTemplate at the cluster's
+# default StorageClass `harvester-longhorn`. Targets all StatefulSets
+# (indexer, manager-master, manager-worker) via the kind selector in
+# kustomization.yml.
+- op: replace
+  path: /spec/volumeClaimTemplates/0/spec/storageClassName
+  value: harvester-longhorn

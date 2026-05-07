@@ -1,7 +1,21 @@
 repository_bumper_*.log
+
+# macOS Finder metadata
+.DS_Store
+
+# PFX bundles (private key + cert) emitted by certlm.msc enrollments —
+# never commit, even encrypted.
+*.pfx
+*.p12
+
 wazuh/certs/indexer_cluster/*.pem
 wazuh/certs/indexer_cluster/*.csr
 wazuh/certs/indexer_cluster/*.srl
 wazuh/certs/dashboard_http/*.pem
 wazuh/certs/dashboard_http/*.csr
 wazuh/certs/dashboard_http/*.srl
+
+# MMC overlay — actual secret files (created from *.example templates).
+# Templates with placeholder values stay committed.
+envs/mmc/secrets/*.yaml
+envs/mmc/internal_users.yml

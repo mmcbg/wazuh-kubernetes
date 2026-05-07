@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wazuh-dashboard
+  namespace: wazuh
+spec:
+  template:
+    spec:
+      containers:
+        - name: wazuh-dashboard
+          volumeMounts:
+            - mountPath: /usr/share/wazuh-dashboard/certs/cert.pem
+              $patch: delete
+            - mountPath: /usr/share/wazuh-dashboard/certs/key.pem
+              $patch: delete
+          env:
+            - name: SERVER_SSL_ENABLED
+              value: "false"
+            - name: SERVER_SSL_CERTIFICATE
+              $patch: delete
+            - name: SERVER_SSL_KEY
+              $patch: delete

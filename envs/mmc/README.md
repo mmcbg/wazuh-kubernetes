@@ -31,7 +31,12 @@ at the repo root.
 envs/mmc/
 ├── kustomization.yml                              # imports base, applies all of the below
 ├── opensearch.yml                                 # admin_dn / nodes_dn = ADCS Subject DNs
-├── opensearch_dashboards.yml                      # server.ssl.enabled: false
+├── opensearch_dashboards.yml                      # server.ssl.enabled: false (gitignored — generated from .example by populate-secrets.sh)
+├── opensearch_dashboards.yml.example              # template w/ <KEYCLOAK_CLIENT_SECRET> placeholder
+├── config.yml                                     # OpenSearch Security authc — adds OIDC domain
+├── roles_mapping.yml                              # AD-group → Wazuh role bindings
+├── indexer-security-mounts-patch.yaml             # mounts config.yml + roles_mapping.yml on the indexer
+├── keycloak-sso.md                                # SSO runbook (Keycloak setup, bootstrap, rollback)
 ├── internal_users.yml.example                     # bcrypt hashes for admin, kibanaserver, snapshotrestore
 ├── dashboard-svc-patch.yaml                       # LoadBalancer → ClusterIP
 ├── dashboard-deploy-patch.yaml                    # remove cert.pem/key.pem mounts + SSL envs
@@ -46,9 +51,14 @@ envs/mmc/
     └── wazuh-cluster-key-patch.yaml.example
 ```
 
-`*.yaml.example` files are committed templates with `CHANGEME` placeholders.
-Their non-example counterparts (`*.yaml`) hold the real credentials and are
-gitignored — they must be created locally before `kubectl apply`.
+`*.example` files (`*.yaml.example`, `internal_users.yml.example`,
+`opensearch_dashboards.yml.example`) are committed templates with
+`CHANGEME` / `<KEYCLOAK_CLIENT_SECRET>` placeholders. Their non-example
+counterparts hold the real credentials and are gitignored — they must
+be created locally before `kubectl apply`. The fastest path is the
+bundled `populate-secrets.sh` script (see "Pre-deploy checklist"
+below), which prompts for each value and renders all gitignored files
+in one shot.
 
 ## Pre-deploy checklist
 
@@ -215,6 +225,11 @@ kubectl exec -n wazuh wazuh-indexer-0 -- bash -c '
 ```
 
 For first-time deploys, the new values are picked up automatically.
+
+For **OIDC SSO config changes** (`config.yml`, `roles_mapping.yml`,
+`opensearch_dashboards.yml`), see [`keycloak-sso.md`](keycloak-sso.md) —
+the bootstrap procedure, edit workflow, and rollback steps are
+documented there.
 
 ## Verify post-apply
 

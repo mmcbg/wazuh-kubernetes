@@ -1,0 +1,23 @@
+# Mounts the overlay's config.yml and roles_mapping.yml into the indexer
+# pod's opensearch-security/ directory. The indexer-conf volume is already
+# declared by the base StatefulSet (and already mounts opensearch.yml +
+# internal_users.yml from the same ConfigMap); this patch only appends two
+# additional subPath mounts.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: wazuh-indexer
+spec:
+  template:
+    spec:
+      containers:
+        - name: wazuh-indexer
+          volumeMounts:
+            - name: indexer-conf
+              mountPath: /usr/share/wazuh-indexer/config/opensearch-security/config.yml
+              subPath: config.yml
+              readOnly: true
+            - name: indexer-conf
+              mountPath: /usr/share/wazuh-indexer/config/opensearch-security/roles_mapping.yml
+              subPath: roles_mapping.yml
+              readOnly: true

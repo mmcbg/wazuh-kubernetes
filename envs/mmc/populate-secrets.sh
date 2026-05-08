@@ -42,6 +42,7 @@ require htpasswd
 
 target_files=(
   internal_users.yml
+  opensearch_dashboards.yml
   secrets/indexer-cred-patch.yaml
   secrets/dashboard-cred-patch.yaml
   secrets/wazuh-api-cred-patch.yaml
@@ -85,6 +86,7 @@ prompt_secret "kibanaserver password (dashboard service account)" KIBANASERVER_P
 prompt_secret "snapshotrestore password"                           SNAPSHOTRESTORE_PW
 prompt_secret "wazuh-wui API password (manager API)"               WAZUH_API_PW
 prompt_secret "authd agent enrollment secret"                      AUTHD_PASS
+prompt_secret "Keycloak OIDC client secret (wazuh-dashboard)"     KEYCLOAK_CLIENT_SECRET
 
 CLUSTER_KEY=$(openssl rand -hex 16)   # 32 hex chars exactly
 
@@ -187,6 +189,14 @@ snapshotrestore:
   - "snapshotrestore"
   description: "Snapshot restore role user"
 EOF
+
+python3 - "$KEYCLOAK_CLIENT_SECRET" <<'PY' > opensearch_dashboards.yml
+import sys
+secret = sys.argv[1]
+with open("opensearch_dashboards.yml.example") as f:
+    sys.stdout.write(f.read().replace("<KEYCLOAK_CLIENT_SECRET>", secret))
+PY
+chmod 600 opensearch_dashboards.yml
 
 echo
 echo "Wrote (mode 0600):"

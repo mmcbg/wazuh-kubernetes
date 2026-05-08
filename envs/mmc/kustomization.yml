@@ -44,6 +44,9 @@ configMapGenerator:
 # .example to its target filename and fill in real values before applying.
 patches:
   - path: dashboard-svc-patch.yaml
+    target:
+      kind: Service
+      name: dashboard
   - path: dashboard-deploy-patch.yaml
   - path: manager-svc-strip-aws-patch.yaml
     target:
@@ -54,6 +57,18 @@ patches:
     target:
       kind: StatefulSet
   - path: indexer-replicas-patch.yaml
+  - path: indexer-storage-patch.yaml
+    target:
+      kind: StatefulSet
+      name: wazuh-indexer
+  - path: manager-storage-patch.yaml
+    target:
+      kind: StatefulSet
+      name: "^wazuh-manager-(master|worker)$"
+  - path: manager-resources-patch.yaml
+    target:
+      kind: StatefulSet
+      name: "^wazuh-manager-(master|worker)$"
   - path: secrets/indexer-cred-patch.yaml
   - path: secrets/dashboard-cred-patch.yaml
   - path: secrets/wazuh-api-cred-patch.yaml

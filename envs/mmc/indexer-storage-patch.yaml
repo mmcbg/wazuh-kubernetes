@@ -1,0 +1,10 @@
+# Bump the indexer's PVC from upstream's 500Mi (a demo size) to something
+# that can actually hold the OpenSearch security index, the vulnerability
+# CVE database, and a meaningful retention window of agent events.
+#
+# Longhorn doesn't pre-allocate, so this number is cheap if the storage
+# pool has room — but with a 3x replica factor it does count against your
+# Harvester storage. 50Gi → ~150Gi raw across replicas. Tune to taste.
+- op: replace
+  path: /spec/volumeClaimTemplates/0/spec/resources/requests/storage
+  value: 50Gi

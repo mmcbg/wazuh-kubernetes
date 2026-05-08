@@ -1,0 +1,21 @@
+# Bump the manager StatefulSets' PVCs from upstream's 500Mi to 30Gi.
+#
+# Why 30Gi (and not the 10Gi we tried first):
+#   /var/ossec/queue/vd          ~8 Gi    Vulnerability Detector CVE database
+#                                          (each manager pod keeps its own copy)
+#   /var/ossec/queue/indexer     ~1-2 Gi  Filebeat-bound spool when indexer lags
+#   /var/ossec/queue/vd_updater  ~400 Mi  CVE feed updater state
+#   /var/ossec/queue/harvester   ~100 Mi  Inventory harvester SQLite
+#   /var/ossec/queue/cluster     varies   Sync staging zips for master ↔ worker
+#   /var/ossec/etc, logs, etc.   ~100 Mi  Config + ossec.log + filebeat spool
+#
+# 10Gi left only ~500Mi headroom on a worker after VD downloaded — every
+# cluster sync zip then ENOSPC'd, sync deadlocked, and agent keepalives
+# stopped propagating to master. 30Gi gives ~20Gi of headroom for queue
+# growth, filebeat backpressure, and CVE catalog expansion over time.
+#
+# Targets both `wazuh-manager-master` and `wazuh-manager-worker` via the
+# kustomization.yml regex on the patch's target.
+- op: replace
+  path: /spec/volumeClaimTemplates/0/spec/resources/requests/storage
+  value: 30Gi

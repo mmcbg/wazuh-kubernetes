@@ -1,9 +1,21 @@
-apiVersion: v1
-kind: Service
-metadata:
-  name: dashboard
-  namespace: wazuh
-  annotations:
-    $patch: replace
-spec:
-  type: ClusterIP
+# JSON patch — three changes to Service/dashboard:
+#  1) flip from LoadBalancer to ClusterIP (HTTPRoute fronts it now)
+#  2) drop the upstream's AWS LB annotations (irrelevant on bare metal)
+#  3) change the Service port from 443 to 5601
+#
+# Why (3): the dashboard pod listens on plain HTTP at 5601 (we set
+# SERVER_SSL_ENABLED=false in the deploy patch). Traefik treats a
+# backendRef on port 443 as "speak HTTPS to the backend" via a
+# port-number heuristic, then bails with `tls: first record does
+# not look like a TLS handshake` and returns 500 to the browser.
+# Using 5601 throughout (Service.port and HTTPRoute.backendRefs.port)
+# removes the ambiguity — Traefik connects plain HTTP to a plain HTTP
+# backend on a port that doesn't carry implicit TLS semantics.
+- op: replace
+  path: /spec/type
+  value: ClusterIP
+- op: remove
+  path: /metadata/annotations
+- op: replace
+  path: /spec/ports/0/port
+  value: 5601

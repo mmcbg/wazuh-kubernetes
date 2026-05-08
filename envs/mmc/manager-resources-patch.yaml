@@ -1,0 +1,25 @@
+# Bump the manager containers' memory + CPU well above upstream's 512Mi/400m.
+#
+# Why: wazuh-modulesd's vulnerability-scanner briefly needs ~1.5–2 GiB to
+# decompress the Wazuh CVE database into RAM on every start. The 512Mi
+# cap silently OOM-kills that single process (not the container, so pod
+# status doesn't show OOMKilled), leaving wazuh-control reporting
+# `wazuh-modulesd not running...` and the API returning 500 because its
+# health check requires all daemons up.
+#
+# Sizing rationale: requests sit at a comfortable steady-state floor;
+# limits leave headroom for the CVE decompression burst plus normal
+# analysisd/remoted load. Tune limits up if you turn on additional
+# modules (CIS-CAT, AWS/Azure/GCP integrations).
+#
+# Targets both wazuh-manager-master and wazuh-manager-worker via the
+# kustomization.yml regex on the patch's target.
+- op: replace
+  path: /spec/template/spec/containers/0/resources
+  value:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: "2"
+      memory: 2Gi

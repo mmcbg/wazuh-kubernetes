@@ -109,7 +109,11 @@ config:
           config:
             subject_key: preferred_username
             roles_key: groups
-            openid_connect_url: https://auth.mmcbg.org/realms/MMC/.well-known/openid-configuration
+            openid_connect_url: https://auth.mmcbg.org/auth/realms/MMC/.well-known/openid-configuration
+            openid_connect_idp:
+              enable_ssl: true
+              verify_hostnames: true
+              pemtrustedcas_filepath: /usr/share/wazuh-indexer/config/certs/root-ca.pem
         authentication_backend:
           type: noop
       basic_internal_auth_domain:

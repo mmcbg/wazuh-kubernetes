@@ -21,9 +21,10 @@ opensearch_security.session.keepalive: true
 # ?auth_type=basicauth — handy if Keycloak is unreachable.
 opensearch_security.auth.type: ["openid", "basicauth"]
 opensearch_security.auth.multiple_auth_enabled: true
-opensearch_security.openid.connect_url: https://auth.mmcbg.org/realms/MMC/.well-known/openid-configuration
+opensearch_security.openid.connect_url: https://auth.mmcbg.org/auth/realms/MMC/.well-known/openid-configuration
+opensearch_security.openid.root_ca: /usr/share/wazuh-dashboard/certs/root-ca.pem
 opensearch_security.openid.client_id: wazuh-dashboard
 opensearch_security.openid.client_secret: <KEYCLOAK_CLIENT_SECRET>
 opensearch_security.openid.base_redirect_url: https://wazuh.mmcbg.org
 opensearch_security.openid.scope: "openid profile"
-opensearch_security.openid.logout_url: https://auth.mmcbg.org/realms/MMC/protocol/openid-connect/logout
+opensearch_security.openid.logout_url: https://auth.mmcbg.org/auth/realms/MMC/protocol/openid-connect/logout

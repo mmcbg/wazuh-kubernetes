@@ -25,5 +25,5 @@ opensearch_security.openid.connect_url: https://auth.mmcbg.org/realms/MMC/.well-
 opensearch_security.openid.client_id: wazuh-dashboard
 opensearch_security.openid.client_secret: <KEYCLOAK_CLIENT_SECRET>
 opensearch_security.openid.base_redirect_url: https://wazuh.mmcbg.org
-opensearch_security.openid.scope: "openid profile groups"
+opensearch_security.openid.scope: "openid profile"
 opensearch_security.openid.logout_url: https://auth.mmcbg.org/realms/MMC/protocol/openid-connect/logout

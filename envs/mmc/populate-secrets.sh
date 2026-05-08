@@ -39,6 +39,7 @@ require openssl
 require base64
 require tr
 require htpasswd
+require python3
 
 target_files=(
   internal_users.yml

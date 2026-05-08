@@ -217,7 +217,7 @@ OpenSearch — you must run `securityadmin.sh` from inside an indexer pod:
 kubectl exec -n wazuh wazuh-indexer-0 -- bash -c '
   cd /usr/share/wazuh-indexer/plugins/opensearch-security/tools && \
   ./securityadmin.sh \
-    -cd /usr/share/wazuh-indexer/opensearch-security/ \
+    -cd /usr/share/wazuh-indexer/config/opensearch-security/ \
     -icl -nhnv \
     -cacert /usr/share/wazuh-indexer/config/certs/root-ca.pem \
     -cert  /usr/share/wazuh-indexer/config/certs/admin.pem \

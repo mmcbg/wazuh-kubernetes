@@ -19,3 +19,4 @@ wazuh/certs/dashboard_http/*.srl
 # Templates with placeholder values stay committed.
 envs/mmc/secrets/*.yaml
 envs/mmc/internal_users.yml
+envs/mmc/opensearch_dashboards.yml

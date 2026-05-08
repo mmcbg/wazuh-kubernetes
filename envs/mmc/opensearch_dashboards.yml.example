@@ -1,0 +1,29 @@
+server.host: 0.0.0.0
+server.port: 5601
+opensearch.hosts: https://indexer:9200
+opensearch.ssl.verificationMode: none
+opensearch.requestHeadersWhitelist: [ authorization, securitytenant ]
+opensearch_security.multitenancy.enabled: false
+opensearch_security.readonly_mode.roles: ["kibana_read_only"]
+server.ssl.enabled: false
+opensearch.ssl.certificateAuthorities: ["/usr/share/wazuh-dashboard/certs/root-ca.pem"]
+uiSettings.overrides.defaultRoute: /app/wz-home
+# Session expiration settings
+opensearch_security.cookie.ttl: 900000
+opensearch_security.session.ttl: 900000
+opensearch_security.session.keepalive: true
+
+# OIDC SSO (Keycloak realm "MMC"). The non-example opensearch_dashboards.yml
+# is gitignored and rendered from this template by populate-secrets.sh,
+# which substitutes <KEYCLOAK_CLIENT_SECRET> with the value from
+# Keycloak's client Credentials tab. Multi-auth is enabled so the local
+# 'admin' user remains usable as a break-glass via the URL query param
+# ?auth_type=basicauth — handy if Keycloak is unreachable.
+opensearch_security.auth.type: ["openid", "basicauth"]
+opensearch_security.auth.multiple_auth_enabled: true
+opensearch_security.openid.connect_url: https://auth.mmcbg.org/realms/MMC/.well-known/openid-configuration
+opensearch_security.openid.client_id: wazuh-dashboard
+opensearch_security.openid.client_secret: <KEYCLOAK_CLIENT_SECRET>
+opensearch_security.openid.base_redirect_url: https://wazuh.mmcbg.org
+opensearch_security.openid.scope: "openid profile groups"
+opensearch_security.openid.logout_url: https://auth.mmcbg.org/realms/MMC/protocol/openid-connect/logout

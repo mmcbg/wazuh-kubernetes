@@ -33,6 +33,8 @@ configMapGenerator:
     files:
       - opensearch.yml
       - internal_users.yml
+      - config.yml
+      - roles_mapping.yml
   - name: dashboard-conf
     behavior: merge
     files:
@@ -58,6 +60,10 @@ patches:
       kind: StatefulSet
   - path: indexer-replicas-patch.yaml
   - path: indexer-storage-patch.yaml
+    target:
+      kind: StatefulSet
+      name: wazuh-indexer
+  - path: indexer-security-mounts-patch.yaml
     target:
       kind: StatefulSet
       name: wazuh-indexer
